@@ -1,0 +1,23 @@
+<button id="simulate-hmr" type="button" style="padding: 0.5rem 0.75rem; margin-block: 0.5rem">
+    Simulate Vite CSS HMR update
+</button>
+<p id="hmr-status">Initial state</p>
+
+<script is:inline>
+    if (!window.__hmrSimBound) {
+        window.__hmrSimBound = true;
+        document.addEventListener('click', async (event) => {
+            if (!(event.target instanceof Element) || !event.target.closest('#simulate-hmr')) return;
+            const style = document.querySelector('style[data-vite-dev-id]');
+            if (!style) return;
+            // Same function Vite's CSS HMR runtime calls to update its <style> node.
+            const vite = await import('/@vite/client');
+            vite.updateStyle(
+                style.dataset.viteDevId,
+                style.textContent + '\n#target-box { width: 321px !important; }',
+            );
+            document.getElementById('hmr-status').textContent =
+                'HMR CSS applied via Vite updateStyle()';
+        });
+    }
+</script>
